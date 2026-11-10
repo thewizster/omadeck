@@ -298,16 +298,38 @@ fn lua_str(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+/// For a numbered workspace 1-10, Omarchy's per-monitor helper (`o.workspaces.<call>`), falling
+/// back to `plain` where Omarchy doesn't have one; any other workspace just gets `plain`.
+///
+/// Omarchy 4.5 gives every monitor its own workspaces 1-10 (the first monitor 1-10, the next
+/// 11-20, …), and Super+3 means slot 3 on the focused monitor. Hyprland's workspace 3 always
+/// belongs to the first monitor, so only Omarchy's helper does what Super+3 does. Omarchy
+/// supports calling it this way: `hyprctl dispatch 'o.workspaces.focus(3)'`.
+fn omarchy_or(ws: &str, call: impl Fn(u8) -> String, plain: String) -> String {
+    match ws.parse::<u8>() {
+        Ok(n @ 1..=10) => format!("o and o.workspaces and o.workspaces.{} or {plain}", call(n)),
+        _ => plain,
+    }
+}
+
 /// Translate common classic dispatchers to Hyprland's Lua API.
 pub fn legacy_to_lua(dispatch: &str) -> Option<String> {
     let d = dispatch.trim();
     let (name, arg) = d.split_once(char::is_whitespace).map(|(n, a)| (n, a.trim())).unwrap_or((d, ""));
     let lua = match (name, arg) {
-        ("workspace", ws) if !ws.is_empty() => format!("hl.dsp.focus({{ workspace = {} }})", lua_str(ws)),
-        ("movetoworkspace", ws) if !ws.is_empty() => format!("hl.dsp.window.move({{ workspace = {} }})", lua_str(ws)),
-        ("movetoworkspacesilent", ws) if !ws.is_empty() => {
-            format!("hl.dsp.window.move({{ workspace = {}, follow = false }})", lua_str(ws))
+        ("workspace", ws) if !ws.is_empty() => {
+            omarchy_or(ws, |n| format!("focus({n})"), format!("hl.dsp.focus({{ workspace = {} }})", lua_str(ws)))
         }
+        ("movetoworkspace", ws) if !ws.is_empty() => omarchy_or(
+            ws,
+            |n| format!("move_window({n})"),
+            format!("hl.dsp.window.move({{ workspace = {} }})", lua_str(ws)),
+        ),
+        ("movetoworkspacesilent", ws) if !ws.is_empty() => omarchy_or(
+            ws,
+            |n| format!("move_window({n}, false)"),
+            format!("hl.dsp.window.move({{ workspace = {}, follow = false }})", lua_str(ws)),
+        ),
         ("togglespecialworkspace", n) => format!("hl.dsp.workspace.toggle_special({})", lua_str(n)),
         ("togglefloating", _) => "hl.dsp.window.float({ action = \"toggle\" })".into(),
         ("fullscreen", "1") => "hl.dsp.window.fullscreen({ mode = \"maximized\" })".into(),
@@ -327,14 +349,46 @@ mod tests {
 
     #[test]
     fn hypr_translation() {
-        assert_eq!(legacy_to_lua("workspace 3").unwrap(), r#"hl.dsp.focus({ workspace = "3" })"#);
-        assert_eq!(
-            legacy_to_lua("movetoworkspacesilent 2").unwrap(),
-            r#"hl.dsp.window.move({ workspace = "2", follow = false })"#
-        );
+        assert_eq!(legacy_to_lua("workspace e+1").unwrap(), r#"hl.dsp.focus({ workspace = "e+1" })"#);
         assert_eq!(legacy_to_lua("killactive").unwrap(), "hl.dsp.window.close()");
         assert_eq!(legacy_to_lua(r#"exec notify-send "hi""#).unwrap(), r#"hl.dsp.exec_cmd("notify-send \"hi\"")"#);
         assert_eq!(legacy_to_lua("bogus 1"), None);
+    }
+
+    #[test]
+    fn numbered_workspaces_use_omarchys_per_monitor_helpers() {
+        // Omarchy 4.5 gives each monitor its own workspaces 1-10, and Super+3 means slot 3 on
+        // the focused monitor. Hyprland's absolute workspace 3 belongs to the first monitor, so
+        // a deck key on another monitor went to the wrong place. Each expression falls back to
+        // the plain dispatcher where `o.workspaces` doesn't exist (older Omarchy, plain Hyprland).
+        assert_eq!(
+            legacy_to_lua("workspace 3").unwrap(),
+            r#"o and o.workspaces and o.workspaces.focus(3) or hl.dsp.focus({ workspace = "3" })"#
+        );
+        assert_eq!(
+            legacy_to_lua("movetoworkspace 10").unwrap(),
+            r#"o and o.workspaces and o.workspaces.move_window(10) or hl.dsp.window.move({ workspace = "10" })"#
+        );
+        assert_eq!(
+            legacy_to_lua("movetoworkspacesilent 2").unwrap(),
+            r#"o and o.workspaces and o.workspaces.move_window(2, false) or hl.dsp.window.move({ workspace = "2", follow = false })"#
+        );
+    }
+
+    #[test]
+    fn other_workspaces_keep_the_plain_dispatcher() {
+        // Omarchy's helpers take a slot 1-10; anything else means a Hyprland workspace as such.
+        for ws in ["0", "11", "-1", "e+1", "r-1", "name:music", "special", "previous"] {
+            assert_eq!(
+                legacy_to_lua(&format!("workspace {ws}")).unwrap(),
+                format!("hl.dsp.focus({{ workspace = \"{ws}\" }})"),
+                "{ws}"
+            );
+        }
+        assert_eq!(
+            legacy_to_lua("movetoworkspace name:music").unwrap(),
+            r#"hl.dsp.window.move({ workspace = "name:music" })"#
+        );
     }
 
     #[test]

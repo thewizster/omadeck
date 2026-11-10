@@ -219,7 +219,7 @@ pub enum Action {
     },
     /// Open a website in the default browser.
     Url { url: String },
-    /// Run a Hyprland dispatcher, e.g. `workspace 3` or `togglefloating`.
+    /// Run a Hyprland dispatcher, e.g. `workspace 3`, `togglefloating` or `o.workspaces.focus(3)`.
     Hyprland { dispatch: String },
     /// Show another page of keys on the deck.
     Page { page: String },

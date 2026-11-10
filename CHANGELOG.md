@@ -6,6 +6,14 @@ All notable changes to omadeck are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Workspace keys went to the wrong place on Omarchy 4.5 and later with more than one monitor.
+  Omarchy now gives each monitor its own workspaces 1–10, and a `workspace 3` key went to
+  Hyprland's workspace 3, which belongs to the first monitor. Numbered workspace keys
+  (`workspace`, `movetoworkspace`, `movetoworkspacesilent`, 1–10) now use Omarchy's own
+  helpers, so they do what <kbd>Super</kbd>+<kbd>3</kbd> does, and fall back to the plain
+  dispatcher on older Omarchy and plain Hyprland. Existing configs need no changes.
+
 ## [0.3.0] - 2026-10-29
 
 ### Added

@@ -34,7 +34,7 @@ Written in Rust: a tiny background daemon drives the hardware, and a GTK4/libadw
   - **Run script:** optionally in a terminal so you can watch the output.
   - **Play sound:** through PipeWire (`pw-play`), with per-key volume.
   - **Open website:** one click fetches the site's icon for the key. The icon is requested from the site itself; DuckDuckGo's icon service is used only if the site offers none, and the app tells you when that happens.
-  - **Hyprland:** any dispatcher. Lua (`hl.dsp.focus({ workspace = "3" })`) is passed straight to `hyprctl dispatch`. Classic syntax (`workspace 3`, `movetoworkspace 2`, `togglefloating`, `fullscreen`, `killactive`, `exec …`) is translated automatically on Hyprland versions that use a Lua config.
+  - **Hyprland:** any dispatcher. Lua (`o.workspaces.focus(3)`, `hl.dsp.window.close()`) is passed straight to `hyprctl dispatch`. Classic syntax (`workspace 3`, `movetoworkspace 2`, `togglefloating`, `fullscreen`, `killactive`, `exec …`) is translated automatically on Hyprland versions that use a Lua config. On Omarchy 4.5 and later, where each monitor has its own workspaces 1–10, `workspace 3` goes to workspace 3 on the monitor you're using, just like <kbd>Super</kbd>+<kbd>3</kbd>.
   - **Open page:** pages and folders, for more keys than your deck has. A new page starts with a Back key, so a key that opens it works like a folder.
 - **Icons your way**
   - PNG, JPEG, SVG, WebP or GIF images.
@@ -233,6 +233,7 @@ site/             project website: static HTML/CSS/JS with an interactive demo
 
 - **"Service not running"**: `systemctl --user status omadeckd` (press <kbd>q</kbd> to leave its pager, or add `--no-pager`). Logs: `journalctl --user -u omadeckd -f`.
 - **Deck found but can't be opened** (the app's title says "Can't open the Stream Deck"): replug the deck. If that doesn't help, install the udev rule (`packaging/70-omadeck.rules` → `/etc/udev/rules.d/`), then replug it again.
+- **Workspace keys go to the wrong monitor** after updating to Omarchy 4.5: update omadeck to 0.3.1 or later. Keys written as `workspace 3` then follow <kbd>Super</kbd>+<kbd>3</kbd> by themselves. A key written in Lua as `hl.dsp.focus({ workspace = "3" })` always means Hyprland's workspace 3 (the first monitor's); change it to `o.workspaces.focus(3)` or `workspace 3`.
 - **Only one program can own the deck.** Quit the Elgato software or other tools such as `streamdeck-ui` first.
 
 ## Roadmap

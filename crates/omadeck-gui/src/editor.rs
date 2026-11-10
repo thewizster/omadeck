@@ -415,7 +415,8 @@ fn action_rows(app: &Rc<App>, i: u8, slot: Slot, current: &Action, group: &adw::
         Action::Hyprland { dispatch } => {
             group.set_description(Some(
                 "Runs hyprctl dispatch. Classic syntax like workspace 3 · togglefloating · killactive · exec pavucontrol \
-                 is translated for you, or write Lua directly: hl.dsp.focus({ workspace = \"3\" })",
+                 is translated for you; on Omarchy, workspace 3 goes to workspace 3 on the monitor you're using, like \
+                 Super+3. Or write Lua directly, e.g. o.workspaces.focus(3)",
             ));
             let row = adw::EntryRow::builder().title("Dispatcher and arguments").text(dispatch).build();
             let a = app.clone();
