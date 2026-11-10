@@ -6,6 +6,8 @@ All notable changes to omadeck are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-09
+
 ### Fixed
 - Workspace keys went to the wrong place on Omarchy 4.5 and later with more than one monitor.
   Omarchy now gives each monitor its own workspaces 1–10, and a `workspace 3` key went to
@@ -108,7 +110,8 @@ The first public release.
 - CLI: `omadeckd list`, `omadeckd press N`, `omadeckd snapshot FILE.png`.
 - Installer, udev rule, desktop entry, AUR packages (`omadeck`, `omadeck-bin`) and a project website.
 
-[Unreleased]: https://github.com/thewizster/omadeck/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/thewizster/omadeck/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/thewizster/omadeck/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/thewizster/omadeck/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/thewizster/omadeck/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/thewizster/omadeck/releases/tag/v0.1.0

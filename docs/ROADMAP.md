@@ -8,6 +8,7 @@ Plans, roughly in order. Release numbers are a guide, not a promise.
   `CHANGELOG.md`).
 - **0.3.0:** hold keys (release actions), the Omarchy bar widget, configs from newer versions,
   and four more stress-test fixes (B9, B10, B11, B15).
+- **0.3.1:** workspace keys follow Omarchy 4.5's per-monitor workspaces.
 
 ## 0.4.0: templates
 
