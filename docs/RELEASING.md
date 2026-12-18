@@ -18,14 +18,20 @@ git tag -a vX.Y.Z -m "omadeck vX.Y.Z"
 git push origin master vX.Y.Z
 ```
 
-The **Release** workflow tests the build, packages `omadeck-X.Y.Z-x86_64-linux.tar.gz`, and publishes a
+The **Release** workflow tests and builds on two machines, x86_64 (Arch) and aarch64 (Debian
+trixie, whose older glibc keeps the binaries working on any current Arch Linux ARM), packages
+`omadeck-X.Y.Z-x86_64-linux.tar.gz` and `omadeck-X.Y.Z-aarch64-linux.tar.gz`, and publishes a
 GitHub release with:
 
-- the tarball and `SHA256SUMS`;
+- both tarballs, and `SHA256SUMS` listing both (x86_64 first);
 - `PKGBUILD-omadeck-bin`, with the tarball's checksum already filled in;
 - release notes taken from this version's `CHANGELOG.md` section.
 
 The tag must match the Cargo version, or the workflow stops.
+
+To try the build without releasing (after changing the workflow, say), run **Release** by hand
+from the Actions tab on any branch: it builds and tests both tarballs and keeps them as
+workflow artifacts, and publishes nothing.
 
 ## 3. Update the AUR
 

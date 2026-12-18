@@ -2,12 +2,17 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # A dry run from the Actions tab: builds and tests both tarballs and keeps them as workflow
+  # artifacts, but publishes nothing.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  # x86_64 is built on Arch, like the desktops it targets. Its tarball, PKGBUILD and release
+  # notes are the ones the Omarchy and AUR packages use, so this job must not change shape.
+  x86_64:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -15,18 +20,72 @@ jobs:
         run: pacman -Syu --noconfirm --needed base-devel rust gtk4 libadwaita systemd-libs fontconfig git github-cli
       - uses: actions/checkout@v7
       - name: Tag must match the Cargo version
+        if: github.ref_type == 'tag'
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != Cargo version $version"; exit 1; }
       - run: cargo test --locked
       - name: Build release tarball
         run: scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-x86_64
+          path: dist/
+          if-no-files-found: error
+
+  # aarch64 (Asahi and other Arch Linux ARM machines) is built on Debian trixie, which has an
+  # official arm64 image with GTK 4.18 and libadwaita 1.7 (we need 4.16 and 1.7). Its older
+  # glibc (2.41) means the binaries also run on any current Arch Linux ARM.
+  aarch64:
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    steps:
+      - name: Install dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config ca-certificates curl git \
+            libgtk-4-dev libadwaita-1-dev libudev-dev libfontconfig-dev fonts-dejavu-core rustup
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - uses: actions/checkout@v7
+      - name: Tag must match the Cargo version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != Cargo version $version"; exit 1; }
+      - run: cargo test --locked
+      - name: Build release tarball
+        run: scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-aarch64
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [x86_64, aarch64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Gather the assets
+        run: |
+          mkdir dist
+          cp artifacts/dist-x86_64/*.tar.gz artifacts/dist-aarch64/*.tar.gz dist/
+          # x86_64's line first, so the file reads as before with one line added.
+          cat artifacts/dist-x86_64/SHA256SUMS artifacts/dist-aarch64/SHA256SUMS > dist/SHA256SUMS
+          cp artifacts/dist-x86_64/PKGBUILD-omadeck-bin artifacts/dist-x86_64/RELEASE_NOTES.md dist/
+          (cd dist && sha256sum -c SHA256SUMS)
+          ls -l dist
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           gh release create "$GITHUB_REF_NAME" \
             dist/*.tar.gz dist/SHA256SUMS dist/PKGBUILD-omadeck-bin \
             --title "omadeck $GITHUB_REF_NAME" \

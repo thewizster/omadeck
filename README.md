@@ -60,10 +60,13 @@ Written in Rust: a tiny background daemon drives the hardware, and a GTK4/libadw
 ```bash
 curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.1/omadeck-0.3.1-x86_64-linux.tar.gz
 curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.1/SHA256SUMS
-sha256sum -c SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 tar xzf omadeck-0.3.1-x86_64-linux.tar.gz && cd omadeck-0.3.1-x86_64-linux
 scripts/install.sh
 ```
+
+On an ARM machine (Apple Silicon with Asahi, or other Arch Linux ARM), use `aarch64` in place of
+`x86_64` in the commands above; ARM tarballs are published from the next release on.
 
 The installer uses the prebuilt binaries, enables the `omadeckd` user service and offers to set
 up the udev rule (details below). If the deck isn't detected straight away, replug it once.
@@ -101,7 +104,7 @@ omadeck speaks to decks through the [`elgato-streamdeck`](https://crates.io/crat
 | Stream Deck Mini / Mini MK.2, 6 keys | Expected to work |
 | Stream Deck XL / XL V2, 32 keys | Expected to work |
 | Stream Deck Neo, 8 keys | Keys expected to work; info screen and touch keys unsupported |
-| Stream Deck +, 8 keys | Keys expected to work; dials and touch strip unsupported |
+| Stream Deck +, 8 keys | ✅ Keys tested ([#3](https://github.com/thewizster/omadeck/issues/3), on Apple Silicon); dials and touch strip unsupported |
 | Stream Deck Pedal | Not supported (no display) |
 
 Got one of the untested models? Please [file a hardware report](https://github.com/thewizster/omadeck/issues/new?template=hardware_report.yml), whether it works or not.

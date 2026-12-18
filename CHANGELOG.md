@@ -6,6 +6,13 @@ All notable changes to omadeck are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Prebuilt tarballs for ARM (`omadeck-X.Y.Z-aarch64-linux.tar.gz`), for Apple Silicon with
+  Asahi and other Arch Linux ARM machines. The x86_64 tarball is unchanged, and `SHA256SUMS`
+  now lists both, so check a download with `sha256sum -c --ignore-missing SHA256SUMS`.
+- The Stream Deck + is now tested: keys work (thanks to a hardware report on Apple Silicon,
+  #3). Its dials and touch strip are still unsupported.
+
 ## [0.3.1] - 2026-11-09
 
 ### Fixed

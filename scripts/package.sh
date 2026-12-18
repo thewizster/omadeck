@@ -2,7 +2,7 @@
 # Build a release tarball in dist/:
 #   omadeck-<version>-<arch>-linux.tar.gz   prebuilt binaries + install script
 #   SHA256SUMS
-#   PKGBUILD-omadeck-bin                    ready to copy into the AUR repo
+#   PKGBUILD-omadeck-bin                    ready to copy into the AUR repo (x86_64 only)
 #   RELEASE_NOTES.md                        this version's CHANGELOG section
 # Used by .github/workflows/release.yml; also runs locally.
 set -euo pipefail
@@ -32,8 +32,11 @@ rm -rf "$stage"
 (cd dist && sha256sum "$name.tar.gz" >SHA256SUMS)
 sha=$(cut -d' ' -f1 "dist/SHA256SUMS")
 
-sed -e "s/@VERSION@/$version/" -e "s/@SHA256_X86_64@/$sha/" \
-  packaging/aur/omadeck-bin/PKGBUILD.in >dist/PKGBUILD-omadeck-bin
+# The binary package template is x86_64-only for now; other builds just make the tarball.
+if [[ $arch == x86_64 ]]; then
+  sed -e "s/@VERSION@/$version/" -e "s/@SHA256_X86_64@/$sha/" \
+    packaging/aur/omadeck-bin/PKGBUILD.in >dist/PKGBUILD-omadeck-bin
+fi
 
 # This version's section of the changelog becomes the release notes.
 awk -v v="$version" '
