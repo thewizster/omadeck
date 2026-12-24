@@ -12,6 +12,8 @@ All notable changes to omadeck are documented here. The format follows
   now lists both, so check a download with `sha256sum -c --ignore-missing SHA256SUMS`.
 - The Stream Deck + is now tested: keys work (thanks to a hardware report on Apple Silicon,
   #3). Its dials and touch strip are still unsupported.
+- README: what to do when the deck isn't found after using StreamController (replug it once
+  StreamController is quit), from the same report.
 
 ## [0.3.1] - 2026-11-09
 

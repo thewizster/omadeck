@@ -238,6 +238,7 @@ site/             project website: static HTML/CSS/JS with an interactive demo
 - **Deck found but can't be opened** (the app's title says "Can't open the Stream Deck"): replug the deck. If that doesn't help, install the udev rule (`packaging/70-omadeck.rules` → `/etc/udev/rules.d/`), then replug it again.
 - **Workspace keys go to the wrong monitor** after updating to Omarchy 4.5: update omadeck to 0.3.1 or later. Keys written as `workspace 3` then follow <kbd>Super</kbd>+<kbd>3</kbd> by themselves. A key written in Lua as `hl.dsp.focus({ workspace = "3" })` always means Hyprland's workspace 3 (the first monitor's); change it to `o.workspaces.focus(3)` or `workspace 3`.
 - **Only one program can own the deck.** Quit the Elgato software or other tools such as `streamdeck-ui` first.
+- **"No Stream Deck found" after using StreamController**: StreamController takes the deck over USB directly and detaches the kernel's HID driver, so even once it's quit the deck stays invisible to omadeck. Quit StreamController (and stop it starting with your desktop), then replug the deck. (Thanks to the hardware report in [#3](https://github.com/thewizster/omadeck/issues/3).)
 
 ## Roadmap
 
