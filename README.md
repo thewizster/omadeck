@@ -58,15 +58,15 @@ Written in Rust: a tiny background daemon drives the hardware, and a GTK4/libadw
 ### Prebuilt release (recommended, no Rust needed)
 
 ```bash
-curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.1/omadeck-0.3.1-x86_64-linux.tar.gz
-curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.1/SHA256SUMS
+curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.2/omadeck-0.3.2-x86_64-linux.tar.gz
+curl -LO https://github.com/thewizster/omadeck/releases/download/v0.3.2/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
-tar xzf omadeck-0.3.1-x86_64-linux.tar.gz && cd omadeck-0.3.1-x86_64-linux
+tar xzf omadeck-0.3.2-x86_64-linux.tar.gz && cd omadeck-0.3.2-x86_64-linux
 scripts/install.sh
 ```
 
 On an ARM machine (Apple Silicon with Asahi, or other Arch Linux ARM), use `aarch64` in place of
-`x86_64` in the commands above; ARM tarballs are published from the next release on.
+`x86_64` in the commands above; ARM tarballs are published from 0.3.2 on.
 
 The installer uses the prebuilt binaries, enables the `omadeckd` user service and offers to set
 up the udev rule (details below). If the deck isn't detected straight away, replug it once.

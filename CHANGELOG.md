@@ -6,6 +6,8 @@ All notable changes to omadeck are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-23
+
 ### Added
 - Prebuilt tarballs for ARM (`omadeck-X.Y.Z-aarch64-linux.tar.gz`), for Apple Silicon with
   Asahi and other Arch Linux ARM machines. The x86_64 tarball is unchanged, and `SHA256SUMS`
@@ -119,7 +121,8 @@ The first public release.
 - CLI: `omadeckd list`, `omadeckd press N`, `omadeckd snapshot FILE.png`.
 - Installer, udev rule, desktop entry, AUR packages (`omadeck`, `omadeck-bin`) and a project website.
 
-[Unreleased]: https://github.com/thewizster/omadeck/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/thewizster/omadeck/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/thewizster/omadeck/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/thewizster/omadeck/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/thewizster/omadeck/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/thewizster/omadeck/compare/v0.1.0...v0.2.0
